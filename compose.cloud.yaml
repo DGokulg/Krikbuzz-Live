@@ -2,7 +2,7 @@ services:
   app:
     environment:
       AI_API_KEY: ${AI_API_KEY:?Set a Groq API key in the secret environment}
-      AI_MODEL: ${AI_MODEL:-llama-3.1-8b-instant}
+      AI_MODEL: ${AI_MODEL:-openai/gpt-oss-20b}
       LOCAL_AI_URL: ""
       VAPID_PUBLIC: ${VAPID_PUBLIC:?Configure push public key}
       VAPID_PRIVATE: ${VAPID_PRIVATE:?Configure push private key}
@@ -10,7 +10,7 @@ services:
   replica:
     environment:
       AI_API_KEY: ${AI_API_KEY:?Set a Groq API key in the secret environment}
-      AI_MODEL: ${AI_MODEL:-llama-3.1-8b-instant}
+      AI_MODEL: ${AI_MODEL:-openai/gpt-oss-20b}
       LOCAL_AI_URL: ""
       VAPID_PUBLIC: ${VAPID_PUBLIC:?Configure push public key}
       VAPID_PRIVATE: ${VAPID_PRIVATE:?Configure push private key}

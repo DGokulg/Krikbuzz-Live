@@ -123,7 +123,7 @@ Back up PostgreSQL with pg_dump -Fc or managed point-in-time recovery. Restore i
 
 ## Cloud AI deployment
 
-The cloud configuration uses Groq, the API provider identified by gsk keys. xAI Grok is a separate provider. The backend reads AI_API_KEY from the server environment. Set AI_MODEL to a model available to your Groq account. The cloud configuration defaults to llama-3.1-8b-instant.
+The cloud configuration uses Groq, the API provider identified by gsk keys. xAI Grok is a separate provider. The backend reads AI_API_KEY from the server environment. Set AI_MODEL to a model available to your Groq account. The cloud configuration defaults to openai/gpt-oss-20b.
 
 On a Docker host, configure secrets with node configure.mjs, then set AI_API_KEY and VAPID_SUBJECT in the private .env file. Set ALLOWED_ORIGINS to the exact HTTPS origin and place a TLS reverse proxy in front of the loopback gateway. Start with docker compose -f compose.yaml -f compose.cloud.yaml up -d --build. This starts PostgreSQL, Redis, two API replicas, the gateway and speech service without the local LLM. Configure database backups and test restoration, monitor provider quotas and push failures, and keep the host patched. The simulator can request one cloud commentary completion every 2.5 seconds, up to 34,560 per day before other requests. Check costs and rate limits.
 
