@@ -158,16 +158,20 @@ export const presets = !prod && !key && !local;
 export async function moderate(text: string) {
   if (presets && cheers.includes(text)) return;
   const guard = moderationGuard(text);
+  if (guard === "block")
+    throw error(
+      422,
+      "Message blocked. Please keep the chat respectful.",
+      "MODERATION_BLOCKED",
+    );
+  if (guard === "safe") return;
   const decision = await choose(
     "chat",
     "Moderate a public cricket discussion. Allow greetings, cheering, cricket terms like shot, sporting criticism and normal conversation. Block insults, obscene language, threats, multilingual abuse, harassment, and spam. Examples: What a shot! = allow. You are an idiot = block:abuse.",
     text,
     ["allow", "block:abuse", "block:spam", "block:other"],
   );
-  if (
-    guard === "block" ||
-    (guard !== "safe" && decision && decision !== "allow")
-  )
+  if (decision && decision !== "allow")
     throw error(
       422,
       "Message blocked. Please keep the chat respectful.",
