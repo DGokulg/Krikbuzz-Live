@@ -1,0 +1,49 @@
+.ops {
+  max-width: 860px;
+  margin: 28px auto;
+}
+.ops a,
+.ops h1,
+.ops h2,
+.opsLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ops a,
+.opsLink {
+  color: var(--green);
+  font-weight: 700;
+  font-size: 14px;
+}
+.opsLink {
+  margin-top: 12px;
+}
+.ops h1 {
+  margin: 20px 0;
+}
+.opsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.ops .card {
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.ops p {
+  font-size: 14px;
+  margin: 16px 0;
+  line-height: 1.5;
+}
+.ops strong {
+  font:
+    700 48px "Barlow Condensed",
+    sans-serif;
+  color: var(--green);
+}
+.ops h3 {
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+}

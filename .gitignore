@@ -4,3 +4,7 @@ dist
 .local
 test-results
 *.zip
+
+.env.*
+!.env.example
+*.log

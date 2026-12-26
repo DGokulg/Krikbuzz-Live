@@ -1,3 +1,4 @@
+import { Admin } from "./Admin";
 import "@fontsource-variable/inter";
 import "@fontsource/barlow-condensed/700.css";
 import { ChevronLeft, ChevronRight, LogIn, LogOut, Radio } from "lucide-react";
@@ -84,7 +85,9 @@ function App() {
             refresh.
           </p>
         )}
-        {!state || !m ? (
+        {location.pathname === "/admin" ? (
+          <Admin session={session} login={login} match={m} />
+        ) : !state || !m ? (
           <div className="loading">
             {status}… <button onClick={() => location.reload()}>Retry</button>
           </div>
@@ -98,6 +101,11 @@ function App() {
           </section>
         ) : (
           <>
+            {session?.user.role === "admin" && (
+              <a className="opsLink" href="/admin">
+                Admin portal →
+              </a>
+            )}
             <div className="crumb">
               <button onClick={() => browse(true)}>
                 <ChevronLeft />

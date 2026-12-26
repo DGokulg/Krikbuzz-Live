@@ -124,12 +124,13 @@ try {
     )
   ).lines;
   assert.equal(lines.length, balls.length - 1);
-  assert(lines.some((x) => x.source === status.ai));
+  assert(lines.some((x) => ["groq", "groq-cache", "qwen"].includes(x.source)));
   console.log(
     "Ordered live balls",
     balls.length,
     "AI lines",
-    lines.filter((x) => x.source === status.ai).length,
+    lines.filter((x) => ["groq", "groq-cache", "qwen"].includes(x.source))
+      .length,
     "of",
     lines.length,
   );

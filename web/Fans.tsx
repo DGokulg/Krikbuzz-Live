@@ -140,7 +140,7 @@ export function Fans({
             ? "Private · " + sourceLabel(provider)
             : provider === "local"
               ? "Preset cheers only · AI offline"
-              : "Moderated by " + sourceLabel(provider)}
+              : "Chat moderation · AI and safety rules"}
         </div>
       )}
       <div className="messages" aria-live="polite">

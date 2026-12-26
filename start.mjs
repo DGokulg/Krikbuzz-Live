@@ -129,8 +129,7 @@ if (env.AI_MODE === "qwen") {
 }
 let child;
 if (
-  !env.AI_API_KEY &&
-  !env.GROQ_API_KEY &&
+  ((!env.AI_API_KEY && !env.GROQ_API_KEY) || env.AI_LOCAL_BACKUP === "true") &&
   !env.LOCAL_AI_URL &&
   env.NODE_ENV !== "test" &&
   env.AI_MODE !== "offline"

@@ -13,7 +13,8 @@
     "browser": "node tests/browser.mjs",
     "seed": "node --env-file-if-exists=.env --import tsx server/seed.ts",
     "setup": "prisma generate && npm run build",
-    "configure": "node configure.mjs"
+    "configure": "node configure.mjs",
+    "admin:local": "node --env-file-if-exists=.env --import tsx server/local-admin.ts"
   },
   "keywords": [],
   "author": "",

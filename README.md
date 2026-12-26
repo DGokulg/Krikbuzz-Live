@@ -2,6 +2,21 @@
 
 A simulated T20 match between Mumbai Waves and Chennai Kings. The server plays one ball about every 2.5 seconds, even without viewers. Every match has two innings of up to 120 legal balls. The next match starts automatically. Sequence numbers persist across innings, games and restarts.
 
+## Quick start
+
+For hosting see [RENDER.md](RENDER.md). For Windows x64, install Node 24, extract the complete ZIP, open PowerShell in that folder and run the commands below. Skip admin creation if you have already provisioned one.
+
+```powershell
+npm.cmd ci
+npm.cmd run setup
+npm.cmd run admin:local
+npm.cmd start
+```
+
+The first local start downloads Qwen if no Groq key is set. For Groq with automatic Qwen fallback, put AI_API_KEY and AI_LOCAL_BACKUP=true in the ignored .env file before starting. An existing local installation can use Start_Krikbuzz.cmd. Only start one copy per database and port.
+
+Open http://127.0.0.1:3000 for the match and http://127.0.0.1:3000/admin for the operator portal. The private file .local/admin-login.txt holds the generated local email and password on separate lines. Run admin:local only with the embedded server stopped. The admin button adds one delivery, records an audit event and lets the simulator continue. Metrics include provider cooldowns, the last moderator, push counts and socket load. Fans cannot simulate or read metrics. To test with the generated operator run node tests/admin.mjs while the local server is running. This adds one real delivery to the demo.
+
 ## Public evaluation
 
 The public evaluation deployment is independent of the local match. It has a separate database, Redis, JWT signing key, push key pair and Qwen service. Its Nginx gateway is accessible through a Cloudflare Quick Tunnel. The local Docker stack remains on port 3100. Never share .env, .local, push endpoints or the contents of either database.
@@ -70,7 +85,7 @@ The default single-process setup starts a private PostgreSQL cluster on loopback
 ## Try the match
 
 - Watch without signing in. The latest 100 deliveries are kept in the browser. Earlier deliveries load in pages. Turn off the network for a few seconds and reconnect to watch the saved sequence catch up.
-- Use Sign in → Create account with a display name, email and 12–128 character password. The token stays in memory for 15 minutes. Reloading requires signing in again. On phones choose Fan zone.
+- Use Sign in → Create account with a display name, email and 12–128 character password. The HTTP-only session lasts 15 minutes and survives refresh. On phones choose Fan zone.
 - Choose a range and lock a prediction before the first delivery of the displayed over. Even a wide closes that window. The exact range earns 10 points, an adjacent range earns 3, otherwise 0. An unfinished over is void. Ranks reset every game.
 - Ask the match supports questions like “Who is on strike?”, “What is the target?” and “How many runs in the previous over?”. The server calculates facts using a consistent database snapshot. Questions stay out of the public stream.
 - The Windows x64 launcher automatically downloads and verifies llama.cpp and Qwen weights (about 1.1 GB) on first use without a provider key. Allow time for the first start. Qwen runs on loopback. Set AI_MODE=offline only for a limited demo with preset cheers. Keep API keys on the server.
@@ -105,6 +120,7 @@ GET /api/matches returns the demo snapshot. Connect to /ws?matchId=demo&since=5 
 | POST /ask | signed in, question up to 300 characters |
 | GET /predictions | signed in, latest 20 receipts |
 | POST /predictions | signed in, innings, over, bucket of 0-5, 6-10 or 11+, optional If-Match cycle |
+| POST /simulate | Admin only, empty body, optional Idempotency-Key. Returns matchId and seq. |
 
 ## Verification
 
@@ -114,7 +130,7 @@ With a local server running, use npm run browser for Edge signup and mobile inte
 
 ## Deploy
 
-The Compose setup uses PostgreSQL 17, Redis 7, two Node 24 containers and Nginx. Set POSTGRES_PASSWORD and JWT_SECRET in .env to independent random hex strings, each at least 32 bytes before encoding. Set AI_API_KEY for public free-text chat. Run `docker compose build migrate speech` followed by `docker compose up -d` for the Groq-only configuration. The proxy binds to loopback port 3100 on the host. Database and Redis ports stay private. The included GitHub workflow runs builds, migrations and tests on push and pull request.
+The Compose setup uses PostgreSQL 17, Redis 7, two Node 24 containers and Nginx. Set POSTGRES_PASSWORD and JWT_SECRET in .env to independent random hex strings, each at least 32 bytes before encoding. Set AI_API_KEY for public free-text chat. Run `docker compose -f compose.yaml -f compose.cloud.yaml up -d --build` for the Groq-only configuration. The proxy binds to loopback port 3100 on the host. Database and Redis ports stay private. The included GitHub workflow runs builds, migrations and tests on push and pull request.
 
 For a hosted deployment set NODE_ENV=production, DATABASE_URL, REDIS_URL, JWT_SECRET and ALLOWED_ORIGINS. Use a comma-separated list of exact HTTPS origins without trailing slashes. Use a dedicated Redis instance per environment. Put the app behind a TLS proxy forwarding WebSocket upgrades and use an idle timeout above 50 seconds. Set TRUST_PROXY_HOPS only for a known fixed proxy chain. Run npx prisma migrate deploy once before deploying replicas and keep at least one replica running. All writers check the database clock under a row lock. Use separate restricted database credentials for runtime where possible.
 

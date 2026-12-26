@@ -8,6 +8,8 @@ export const env = process.env,
   prod = env.NODE_ENV === "production",
   interval = Number(env.SIM_INTERVAL_MS || 2500),
   port = Number(env.PORT || 3000);
+if (!env.ALLOWED_ORIGINS && env.RENDER_EXTERNAL_URL)
+  env.ALLOWED_ORIGINS = new URL(env.RENDER_EXTERNAL_URL).origin;
 if (
   prod &&
   (!env.REDIS_URL ||

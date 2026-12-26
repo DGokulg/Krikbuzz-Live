@@ -1,3 +1,4 @@
+import { health } from "./provider.ts";
 import express, {
   type Request,
   type Response,
@@ -166,6 +167,7 @@ for (const signup of [true, false])
 async function auth(q: Request, r: Response, next: NextFunction) {
   if (
     !q.get("Authorization") &&
+    q.headers.cookie?.includes("krik_session=") &&
     q.method !== "GET" &&
     (!q.headers.origin || !origins.includes(q.headers.origin))
   )
@@ -174,13 +176,13 @@ async function auth(q: Request, r: Response, next: NextFunction) {
   const denied = error(401, "Please sign in again.");
   try {
     c = jwt.verify(
-      /^Bearer (\S+)$/.exec(q.get("Authorization") || "")?.[1] ||
-        (q.headers.cookie || "")
-          .split(";")
-          .map((v) => v.trim())
-          .find((v) => v.startsWith("krik_session="))
-          ?.slice(13) ||
-        "",
+      q.get("Authorization")
+        ? /^Bearer (\S+)$/.exec(q.get("Authorization") || "")?.[1] || ""
+        : (q.headers.cookie || "")
+            .split(";")
+            .map((v) => v.trim())
+            .find((v) => v.startsWith("krik_session="))
+            ?.slice(13) || "",
       secret,
       { ...options, algorithms: ["HS256"] },
     ) as jwt.JwtPayload;
@@ -214,6 +216,9 @@ app.get("/api/metrics", auth, async (_, r) => {
   });
   r.json({
     ...metrics,
+    ai: health(),
+    redis: redis?.status || "disabled",
+    push: !!env.VAPID_PRIVATE,
     lagP99Ms: lag.percentile(99) / 1e6,
     oldestDueMs: oldest
       ? Math.max(0, Date.now() - Number(oldest.availableAt))
@@ -478,6 +483,7 @@ api.post("/simulate", auth, async (q, r) => {
 app.use("/api", () => {
   throw error(404, "Unknown endpoint");
 });
+app.get("/admin", (_, r) => r.sendFile("index.html", { root: "dist" }));
 app.use(express.static("dist"));
 app.use((e: any, _: Request, r: Response, next: NextFunction) => {
   if (r.headersSent) return next(e);

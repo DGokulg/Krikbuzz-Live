@@ -150,15 +150,17 @@ function Highlights({ seq }: { seq: number }) {
   ) : null;
 }
 export function sourceLabel(s?: string) {
-  return s === "qwen"
-    ? "Qwen AI"
-    : s === "groq"
-      ? "Groq AI"
-      : s === "local"
-        ? "Score facts"
-        : s === "records"
-          ? "Match records"
-          : "Pending";
+  return s === "groq-cache"
+    ? "Groq AI · cached phrasing"
+    : s === "qwen"
+      ? "Qwen AI"
+      : s === "groq"
+        ? "Groq AI"
+        : s === "local"
+          ? "Score facts"
+          : s === "records"
+            ? "Match records"
+            : "Pending";
 }
 export function Feed({
   balls,

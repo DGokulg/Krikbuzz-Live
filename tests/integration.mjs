@@ -20,19 +20,34 @@ Object.assign(env, {
   AI_API_KEY: "test-only",
   JWT_SECRET: "unit-test-only-not-a-deployment-secret",
 });
+delete env.LOCAL_AI_URL;
+env.AI_MODEL = "primary";
+env.AI_BACKUP_MODEL = "backup";
+let throttle = false,
+  attempts = [];
 const native = fetch;
 global.fetch = async (url, opts) => {
   if (!String(url).includes("groq.com")) return native(url, opts);
   const body = JSON.parse(opts.body),
     msg = body.messages[1].content;
+  if (throttle) {
+    attempts.push(body.model);
+    if (body.model === "primary")
+      return new Response("", {
+        status: 429,
+        headers: { "retry-after": "60" },
+      });
+  }
   const content = msg.includes("rejected")
     ? "block:abuse"
     : msg.includes("unavailable")
       ? "malformed"
-      : body.messages[0].content.startsWith("Moderate")
+      : body.messages[0].content.includes("Moderate")
         ? "allow"
         : "invented score 1234";
-  return Response.json({ choices: [{ message: { content } }] });
+  return Response.json({
+    choices: [{ message: { content: JSON.stringify({ choice: content }) } }],
+  });
 };
 const { shutdown, listening } = await import("../server/main.ts");
 if (!listening.listening) await once(listening, "listening");
@@ -88,6 +103,9 @@ try {
     email: account.email,
     password: account.password,
   });
+  assert.equal((await call("matches")).matches[0].id, "demo");
+  await call("metrics", 403);
+  await call("/simulate", 401, {}, { Authorization: "" });
   await call("/simulate", 403, {});
   const expired = jwt.sign({ version: 0 }, env.JWT_SECRET, {
     issuer: "krikbuzz",
@@ -135,7 +153,11 @@ try {
     data: { role: "admin" },
   });
   const headers = { "Idempotency-Key": "single" };
-  await call("/simulate", 200, {}, headers);
+  await call("metrics");
+  assert.deepEqual(await call("/simulate", 200, {}, headers), {
+    matchId: "demo",
+    seq: 2,
+  });
   await call("/simulate", 409, {}, headers);
   assert.equal(await head(), 2);
   while ((await current(db)).score.legal < 12)
@@ -188,6 +210,13 @@ try {
       history.filter((b) => b.seq > start),
     );
   }
+  const { moderate } = await import("../server/ai.ts");
+  throttle = true;
+  await moderate("This partnership could change the game");
+  await moderate("I hope the chase is close");
+  await assert.rejects(moderate("rejected by the backup"), { status: 422 });
+  assert.deepEqual(attempts, ["primary", "backup", "backup", "backup"]);
+  console.log("429 cooldown and secondary moderator verified");
   console.log("Integration checks passed, through seq", end, "points", points);
 } finally {
   await shutdown();
