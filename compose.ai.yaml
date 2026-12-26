@@ -1,0 +1,16 @@
+services:
+  model:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:0bdbfe8a95b3dfb83830697b688eaf14dbd2ca890eab3eb88626d7d42e28d1e9
+    restart: unless-stopped
+    volumes: ["/opt/krikbuzz/qwen.gguf:/models/qwen.gguf:ro"]
+    command: ["--model","/models/qwen.gguf","--alias","qwen","--host","0.0.0.0","--port","8080","--threads","6","--ctx-size","4096","--parallel","2","--no-webui"]
+  app:
+    depends_on:
+      model: {condition: service_healthy}
+    environment:
+      LOCAL_AI_URL: http://model:8080
+  replica:
+    depends_on:
+      model: {condition: service_healthy}
+    environment:
+      LOCAL_AI_URL: http://model:8080

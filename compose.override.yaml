@@ -1,0 +1,26 @@
+# The standard docker compose command includes local inference on a fresh machine.
+services:
+  weights:
+    image: krikbuzz-speech:local
+    user: "0:0"
+    command: ["python","/fetch-model.py"]
+    volumes:
+      - "./fetch-model.py:/fetch-model.py:ro"
+      - "modeldata:/models"
+    depends_on:
+      speech: {condition: service_started}
+  model:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:0bdbfe8a95b3dfb83830697b688eaf14dbd2ca890eab3eb88626d7d42e28d1e9
+    restart: unless-stopped
+    depends_on:
+      weights: {condition: service_completed_successfully}
+    volumes: ["modeldata:/models:ro"]
+    command: ["--model","/models/qwen.gguf","--alias","qwen","--host","0.0.0.0","--port","8080","--threads","6","--ctx-size","4096","--parallel","2","--no-webui"]
+  app: &withAI
+    environment:
+      LOCAL_AI_URL: http://model:8080
+    depends_on:
+      model: {condition: service_healthy}
+  replica: *withAI
+volumes:
+  modeldata:

@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum Role {
+  fan
+  admin
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique
+  name String
+  passwordHash String
+  role Role @default(fan)
+  version Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  predictions Prediction[]
+  messages ChatMessage[]
+  ranks Standing[]
+}
+model Match {
+  id String @id
+  teams Json
+  cycle Int @default(1)
+  currentInnings Int @default(1)
+  lastSeq Int @default(0)
+  nextDue DateTime @db.Timestamptz(3)
+  status String @default("LIVE")
+  innings Innings[]
+  messages ChatMessage[]
+  ranks Standing[]
+  events MatchEvent[]
+}
+model Innings {
+  matchId String
+  cycle Int
+  number Int
+  match Match @relation(fields:[matchId],references:[id])
+  battingTeam String
+  runs Int @default(0)
+  wickets Int @default(0)
+  extras Int @default(0)
+  legal Int @default(0)
+  striker String
+  partner String
+  nextIndex Int @default(2)
+  target Int?
+  freeHit Boolean @default(false)
+  closed Boolean @default(false)
+  balls Ball[]
+  predictions Prediction[]
+  @@id([matchId,cycle,number])
+}
+model Ball {
+  matchId String
+  seq Int
+  cycle Int
+  inningsNo Int
+  innings Innings @relation(fields:[matchId,cycle,inningsNo],references:[matchId,cycle,number])
+  over Int
+  striker String
+  kind String
+  bat Int
+  extras Int
+  wicket Boolean
+  legal Boolean
+  snapshot Json
+  after Json
+  generatedAt DateTime @db.Timestamptz(3)
+  commentary Commentary?
+  @@id([matchId,seq])
+  @@index([matchId,cycle,inningsNo,over,seq])
+}
+model Prediction {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields:[userId],references:[id])
+  matchId String
+  cycle Int
+  inningsNo Int
+  innings Innings @relation(fields:[matchId,cycle,inningsNo],references:[matchId,cycle,number])
+  over Int
+  bucket Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  score PredictionScore?
+  @@unique([matchId,cycle,inningsNo,over,userId])
+}
+model PredictionScore {
+  predictionId String @id @db.Uuid
+  prediction Prediction @relation(fields:[predictionId],references:[id])
+  actualRuns Int
+  points Int
+  scoredAt DateTime @default(now()) @db.Timestamptz(3)
+}
+model Standing {
+  matchId String
+  match Match @relation(fields:[matchId],references:[id])
+  cycle Int
+  userId String @db.Uuid
+  user User @relation(fields:[userId],references:[id])
+  points Int @default(0)
+  @@id([matchId,cycle,userId])
+  @@index([matchId,cycle,points(sort: Desc),userId])
+}
+model ChatMessage {
+  id BigInt @id @default(autoincrement())
+  matchId String
+  match Match @relation(fields:[matchId],references:[id])
+  userId String @db.Uuid
+  user User @relation(fields:[userId],references:[id])
+  text String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([matchId,id])
+}
+model Commentary {
+  matchId String
+  seq Int
+  ball Ball @relation(fields:[matchId,seq],references:[matchId,seq])
+  text String
+  source String
+  @@id([matchId,seq])
+}
+model MatchEvent {
+  id BigInt @id @default(autoincrement())
+  matchId String
+  match Match @relation(fields:[matchId],references:[id])
+  kind String
+  key String
+  payload Json
+  availableAt DateTime @default(now()) @db.Timestamptz(3)
+  doneAt DateTime? @db.Timestamptz(3)
+  attempts Int @default(0)
+  @@unique([matchId,kind,key])
+  @@index([kind,doneAt,availableAt])
+}
+
+model WicketSubscription {
+  id String @id
+  endpoint String @unique
+  p256dh String
+  auth String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}

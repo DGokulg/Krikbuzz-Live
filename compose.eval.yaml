@@ -1,0 +1,10 @@
+services:
+  proxy:
+    networks:
+      default: {}
+      edge:
+        aliases: [score-gateway]
+networks:
+  edge:
+    external: true
+    name: krikeval_edge

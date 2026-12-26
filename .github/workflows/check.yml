@@ -1,0 +1,37 @@
+name: Krikbuzz
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    env:
+      DATABASE_URL: postgresql://postgres:ci-only@127.0.0.1:5432/postgres
+      REDIS_URL: redis://127.0.0.1:6379
+      BASE: http://127.0.0.1:3000
+      CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run setup
+      - run: npm test
+      - run: npm run integration
+      - run: npx prisma migrate deploy && npm run seed && npm run seed
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          AI_MODE=offline npm start &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -f "$BASE/api/ready"
+          npm run browser
+          npm run load
