@@ -6,12 +6,18 @@ const key = env.AI_API_KEY || env.GROQ_API_KEY;
 const local = !key && env.LOCAL_AI_URL;
 export const provider = key ? "groq" : local ? "qwen" : "local";
 const active = new Map<string, number>();
+// Reuse cloud-selected phrasing patterns with fresh, recorded ball facts.
+const patterns = new Map<string, number>();
 async function choose(
   task: string,
   instruction: string,
   input: unknown,
   options: string[],
 ) {
+  const pattern =
+    key && task === "line" ? (input as { pattern: string }).pattern : "";
+  const cached = pattern ? patterns.get(pattern) : undefined;
+  if (cached !== undefined) return options[cached];
   const count = active.get(task) || 0;
   if ((!key && !local) || count >= 5) return;
   active.set(task, count + 1);
@@ -56,7 +62,39 @@ async function choose(
               }
             : {
                 model,
-                response_format: { type: "json_object" },
+                response_format: {
+                  type: "json_schema",
+                  json_schema: {
+                    name: "choice",
+                    strict: true,
+                    schema: {
+                      type: "object",
+                      properties: {
+                        choice: {
+                          type: "string",
+                          enum: compact
+                            ? [
+                                "AX",
+                                "AY",
+                                "AZ",
+                                "AW",
+                                "BX",
+                                "BY",
+                                "BZ",
+                                "BW",
+                                "CX",
+                                "CY",
+                                "CZ",
+                                "CW",
+                              ]
+                            : options,
+                        },
+                      },
+                      required: ["choice"],
+                      additionalProperties: false,
+                    },
+                  },
+                },
                 max_completion_tokens: compact ? 256 : 512,
                 ...(model.startsWith("openai/gpt-oss")
                   ? { reasoning_effort: "low" }
@@ -87,8 +125,11 @@ async function choose(
     const result: string = key ? JSON.parse(raw).choice : raw;
     if (compact) {
       const code = /^\s*([ABC])\s*([XYZW])(?:\b|$)/.exec(result);
-      if (code)
-        return options["ABC".indexOf(code[1]) * 4 + "XYZW".indexOf(code[2])];
+      if (code) {
+        const index = "ABC".indexOf(code[1]) * 4 + "XYZW".indexOf(code[2]);
+        if (pattern) patterns.set(pattern, index);
+        return options[index];
+      }
     }
     if (task === "line") {
       const normalized = (x: string) =>
@@ -216,6 +257,20 @@ export async function line(seq: number) {
   const lines = actions.flatMap((x) => effects.map((y) => x + " — " + y + "."));
   const input = {
     striker: n,
+    pattern: [
+      b.kind,
+      b.bat,
+      b.wicket,
+      s.closed
+        ? "closed"
+        : s.target
+          ? "chase"
+          : s.freeHit
+            ? "freehit"
+            : b.legal && s.legal % 6 === 0
+              ? "over"
+              : "next",
+    ].join(":"),
     outcome: b.kind,
     situation: effects[0],
     offBat: b.bat,
