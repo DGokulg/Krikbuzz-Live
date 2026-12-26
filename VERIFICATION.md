@@ -46,3 +46,7 @@ The Windows host and Linux guest clocks disagreed by seconds during testing. The
 
 The initial local run preceded the voice and push upgrade. See the public verification table above for the later checks.
 
+
+## Cloud evaluation checks
+
+The current evaluation uses Groq with openai/gpt-oss-20b, PostgreSQL and Redis. The public URL remains a temporary tunnel on the Windows host. A Firefox test subscribed through the public UI, received a background wicket notification for sequence 2431, and recorded the service worker receipt. A separate Edge test verified that the HTTPS session cookie was Secure and HttpOnly, survived refresh and was removed on logout. Groq rate limits affected some commentary during startup. The cloud implementation now caches model-selected phrasing by delivery category.
