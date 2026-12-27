@@ -39,6 +39,10 @@ The required routes retain their names. Use `Authorization: Bearer <token>` for 
 | POST `/api/matches/:id/ask` | `question` |
 | POST `/api/matches/:id/simulate` | Admin token |
 
+### Public verification
+
+Set `BASE` to the deployment origin and run `node tests/submission-smoke.mjs` to check the API with a disposable fan. This creates an account, a prediction and a visible cheer. Run `node tests/public-realtime.mjs` to check ordered replay and delivery to 50 viewers. Its timing measures arrival spread across viewers on one client clock. Use `tests/fifty.mjs` on the server host for generation-to-receipt latency.
+
 A simulated T20 match between Mumbai Waves and Chennai Kings. The server plays one ball about every 2.5 seconds, even without viewers. Every match has two innings of up to 120 legal balls. The next match starts automatically. Sequence numbers persist across innings, games and restarts.
 
 ## Quick start
