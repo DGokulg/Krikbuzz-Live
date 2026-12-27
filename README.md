@@ -1,5 +1,44 @@
 # Krikbuzz Live
 
+Live evaluation: [Krikbuzz Live on Render](https://krikbuzz-live-2f52.onrender.com/). The free web service may take time to wake. See [ARCHITECTURE.md](ARCHITECTURE.md) for the system diagram and data model.
+
+## Submission guide
+
+The public demo supports signup, login, live scores, ordered replay, predictions, chat, Ask the match and the admin portal. Wicket alerts require browser permission. Voice availability depends on browser support. Check `/api/ready` for database and Redis readiness and the configured AI provider.
+
+### Test logins
+
+Create a fan account using **Sign up** on the site. For a local admin, run `npm.cmd run admin:local` before starting the local app and read the generated credentials from the ignored `.local/admin-login.txt`. Open `/admin` and sign in. For hosted admin provisioning, follow [RENDER.md](RENDER.md). Admin credentials and API keys are never included in this repository.
+
+### Environment and feature status
+
+Copy `.env.example` to `.env` for local overrides. Hosted settings are supplied through Render environment variables. PostgreSQL stores match history and accounts, Redis distributes updates and shared rate limits, and Groq supplies AI inference. The simulator, replay, predictions, chat, grounded questions, commentary and admin tools are implemented. Push requires VAPID configuration and permission. Browser voice support varies. Free hosting has sleep and database expiry limits described in [RENDER.md](RENDER.md).
+
+### AI usage log
+
+| Use | Purpose and review |
+| --- | --- |
+| Groq | Runtime commentary phrasing, moderation, question classification and innings summaries. Stored match facts supply scores and names. Provider failures are handled with labelled commentary fallback or rejected unclassified chat. |
+| Coding assistance | AI assistance was used during implementation, debugging, testing and deployment documentation. Review the source and tests to understand the implementation before the interview. |
+
+### API contract
+
+The required routes retain their names. Use `Authorization: Bearer <token>` for protected endpoints.
+
+| Method and path | Input |
+| --- | --- |
+| GET `/api/health` | None |
+| POST `/api/auth/signup` | `email`, `password`, `name` |
+| POST `/api/auth/login` | `email`, `password` |
+| GET `/api/matches` | None |
+| GET `/api/matches/:id/balls` | `since` query cursor |
+| WebSocket `/ws` | `matchId` and `since` query parameters |
+| POST `/api/matches/:id/predictions` | `innings`, `over`, `bucket` |
+| GET `/api/matches/:id/leaderboard` | None |
+| POST `/api/matches/:id/chat` | `text` |
+| POST `/api/matches/:id/ask` | `question` |
+| POST `/api/matches/:id/simulate` | Admin token |
+
 A simulated T20 match between Mumbai Waves and Chennai Kings. The server plays one ball about every 2.5 seconds, even without viewers. Every match has two innings of up to 120 legal balls. The next match starts automatically. Sequence numbers persist across innings, games and restarts.
 
 ## Quick start
