@@ -2,6 +2,8 @@
 
 Live evaluation: [Krikbuzz Live on Render](https://krikbuzz-live-2f52.onrender.com/). The free web service may take time to wake. See [ARCHITECTURE.md](ARCHITECTURE.md) for the system diagram and data model.
 
+For the evaluation walkthrough and interview topics see [DEMO.md](DEMO.md). Test results and deployment limitations are recorded in [VERIFICATION.md](VERIFICATION.md).
+
 ## Submission guide
 
 The public demo supports signup, login, live scores, ordered replay, predictions, chat, Ask the match and the admin portal. Wicket alerts require browser permission. Voice availability depends on browser support. Check `/api/ready` for database and Redis readiness and the configured AI provider.

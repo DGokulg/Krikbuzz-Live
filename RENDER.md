@@ -4,6 +4,12 @@ For a temporary demo choose **render.yaml** (also available as render-free.yaml)
 
 The optional render-paid.yaml provisions a paid, always-on Docker web service, PostgreSQL 17 and a private Key Value service in Singapore. Review the displayed prices before creating resources. A free web service can sleep and interrupt the simulator. No local laptop, WSL installation or Cloudflare tunnel is needed after deployment.
 
+## Availability through 31 January
+
+Render Free PostgreSQL expires 30 days after creation. Check the database expiry date in the Render dashboard. To retain data beyond expiry, upgrade the database or migrate to another managed PostgreSQL service before that date. [Neon](https://neon.com/docs/introduction/plans) offers a free plan with usage limits and provides a [Render migration guide](https://neon.com/docs/import/migrate-from-render). Review its current limits and costs before choosing it.
+
+For an existing deployment, take a database backup first. Pause writes during the final migration, restore into the destination, verify the match head and account records, then set DATABASE_URL privately on the web service and redeploy. Check /api/ready and replay before removing the old database. Preserve JWT_SECRET and push keys. Free web compute can still sleep, and any free service can hit usage limits. An always-on plan is needed for a stronger availability commitment.
+
 ## Prepare the repository
 
 1. Extract the ZIP. Put the files in the root of a GitHub repository, with render.yaml, Dockerfile and package.json side by side. Include the hidden .dockerignore, .gitignore, .gitattributes and .github files. Git ignores dist and rebuilds it in Docker. Never upload .env, .local, credentials or a database.

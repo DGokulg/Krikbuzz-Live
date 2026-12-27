@@ -563,7 +563,17 @@ export async function shutdown() {
   stopping = true;
   clearInterval(pulse);
   for (const ws of wss.clients) ws.close(1012);
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  await new Promise<void>((resolve) => {
+    const deadline = setTimeout(() => {
+      for (const ws of wss.clients) ws.terminate();
+      server.closeAllConnections();
+    }, 3000);
+    deadline.unref();
+    server.close(() => {
+      clearTimeout(deadline);
+      resolve();
+    });
+  });
   await stop();
   await end();
 }
