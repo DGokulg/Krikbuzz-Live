@@ -1,5 +1,5 @@
 // Cache the app shell only. Match data is recovered from the atomic checkpoint.
-const name = "krikbuzz-shell-v1";
+const name = "krikbuzz-shell-v2";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {
@@ -9,7 +9,12 @@ self.addEventListener("install", (event) =>
       const assets = [
         ...html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g),
       ].map((x) => x[1]);
-      await cache.addAll([...assets, "/ball.svg", "/manifest.webmanifest"]);
+      await cache.addAll([
+        ...assets,
+        "/ball.svg",
+        "/manifest.webmanifest",
+        "/match-night.webp",
+      ]);
       await cache.put("/", page);
       await self.skipWaiting();
     })(),
@@ -27,7 +32,9 @@ self.addEventListener("fetch", (event) => {
     !(
       url.pathname === "/" ||
       url.pathname.startsWith("/assets/") ||
-      ["/ball.svg", "/manifest.webmanifest"].includes(url.pathname)
+      ["/ball.svg", "/manifest.webmanifest", "/match-night.webp"].includes(
+        url.pathname,
+      )
     )
   )
     return;

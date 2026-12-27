@@ -1,0 +1,622 @@
+header {
+  background: #0b1934;
+  color: white;
+  border: 0;
+}
+nav {
+  height: 70px;
+  gap: 12px;
+}
+nav button {
+  color: #c5d1e9;
+  font-size: 13px;
+}
+nav button:hover {
+  background: #ffffff12;
+  color: white;
+}
+.brand {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -1.35px;
+  font-style: italic;
+  gap: 0;
+  padding: 0;
+  color: white;
+  margin-right: 26px;
+}
+.brand i {
+  background: url("/ball.svg") center/contain no-repeat;
+  width: 32px;
+  height: 32px;
+  margin-right: 9px;
+}
+.brand span {
+  color: var(--lime);
+  margin-left: 4px;
+}
+.brand:hover {
+  background: none;
+}
+.matches {
+  color: var(--lime);
+}
+.sign {
+  color: #102042;
+  background: var(--lime);
+  padding: 0 17px;
+  max-width: 185px;
+  overflow-wrap: anywhere;
+}
+.sign:hover {
+  color: #102042;
+  background: #d7ff8f;
+}
+nav > .brand + .sign {
+  margin-left: auto;
+}
+.alertControl [role="status"] {
+  color: #162443;
+  top: calc(100% + 8px);
+}
+.alertControl button[aria-pressed="true"] {
+  color: var(--lime);
+}
+main {
+  padding-top: 24px;
+}
+.opsLink {
+  margin: 0 0 12px;
+}
+.board,
+.card {
+  box-shadow: 0 5px 20px #12275008;
+}
+.board {
+  border: 0;
+  box-shadow:
+    0 6px 24px #1227500e,
+    0 0 0 1px var(--edge);
+}
+.hero {
+  color: white;
+  position: relative;
+  isolation: isolate;
+  background: #071939;
+  overflow: hidden;
+}
+.stadium,
+.hero:after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.stadium {
+  background: url("/match-night.webp") center 41% / cover no-repeat;
+}
+.hero:after {
+  content: "";
+  background: linear-gradient(
+    90deg,
+    #06162fed 1%,
+    #071d42d6 29%,
+    #06204f52 52%,
+    transparent 78%
+  );
+}
+.heroText {
+  padding: 28px 36px 26px;
+  min-height: 270px;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+  gap: 13px;
+  color: #e5eeff;
+}
+.eyebrow span {
+  opacity: 0.55;
+}
+.live,
+.stale {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #e52546;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.live i,
+.stale i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.stale {
+  background: #ffe298;
+  color: #452e02;
+}
+.hero h1 {
+  display: flex;
+  align-items: center;
+  font-size: 29px;
+  letter-spacing: -1px;
+  margin: 20px 0 0;
+  gap: 10px;
+  font-weight: 780;
+}
+.crest {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 34px;
+  background: #2784ff;
+  clip-path: polygon(50% 0, 97% 12%, 91% 71%, 50% 100%, 9% 71%, 3% 12%);
+}
+.crest svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2.4;
+}
+.team2 {
+  background: #ffc947;
+  color: #4d2d00;
+}
+.hero h1 small {
+  font-size: 17px;
+  font-weight: 500;
+  color: #d2def5;
+  letter-spacing: -0.25px;
+}
+.score {
+  font: 700 92px/1 "Barlow Condensed";
+  letter-spacing: -2px;
+  display: flex;
+  align-items: baseline;
+}
+.score em {
+  font-style: normal;
+  color: var(--lime);
+  font-size: 0.88em;
+  margin: 0 4px;
+}
+.score span {
+  font: 680 24px "Inter Variable";
+  letter-spacing: -0.7px;
+  margin-left: 20px;
+}
+.score small {
+  color: #c6d8f4;
+  font-weight: 500;
+  font-size: 16px;
+}
+.stats {
+  margin-top: 15px;
+  color: #c9d8f3;
+  gap: 8px;
+  font-size: 13px;
+}
+.stats strong {
+  font-size: 16px;
+  color: white;
+}
+.stats i {
+  height: 15px;
+  width: 1px;
+  background: #ffffff50;
+  margin: 0 9px;
+}
+.stats b,
+.chase {
+  color: var(--lime);
+}
+.chase {
+  display: block;
+  margin-top: 12px;
+}
+.batters {
+  padding: 18px 34px;
+  gap: 34px;
+}
+.batters > div:not(.strip) {
+  display: grid;
+  grid-template-columns: 38px auto;
+  align-items: center;
+  gap: 3px 11px;
+}
+.batters > div:not(.strip) > svg {
+  grid-row: span 2;
+  width: 38px;
+  height: 38px;
+  padding: 10px;
+  border-radius: 50%;
+  background: #edf2ff;
+  color: #2859da;
+}
+.batters > div:first-child > svg {
+  background: #e6facb;
+  color: #376000;
+  fill: #baf55a;
+}
+.batters > div > span {
+  font-size: 12px;
+}
+.batters > div > b {
+  font-size: 15px;
+  letter-spacing: -0.35px;
+}
+.batters > div + div {
+  border-left: 1px solid var(--edge);
+  padding-left: 34px;
+}
+.strip {
+  margin-left: auto;
+  gap: 18px;
+  max-width: 48%;
+}
+.overTitle {
+  display: grid;
+  gap: 3px;
+  color: #61718a;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.overTitle b {
+  font-size: 14px;
+  color: #101e3a;
+}
+.tokens {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tokens > span {
+  background: #edf1f9;
+  color: #223556;
+}
+.tokens > span:empty {
+  border-color: #c6d0e1;
+}
+.streamTools {
+  background: none;
+  border: none;
+  margin: 0;
+  border-radius: 0;
+}
+.streamBar {
+  padding: 12px 2px;
+  color: #586a89;
+}
+.streamBar svg {
+  width: 16px;
+}
+.streamBar button {
+  border: 1px solid #dce3ee;
+  background: white;
+  color: #415572;
+  min-height: 32px;
+}
+.trace {
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.grid {
+  margin-top: 0;
+  grid-template-columns: minmax(0, 1.55fr) minmax(370px, 1fr);
+}
+.feed h2 svg,
+.predict h2 svg {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background: #eaf0ff;
+  border-radius: 10px;
+}
+.predict h2 svg {
+  background: #f1ecff;
+  color: #743ae5;
+}
+.predict h2 small {
+  color: #5f37bb;
+  background: #f2edff;
+}
+.feed h2 {
+  padding: 16px 23px;
+}
+.row strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.row time {
+  font-variant-numeric: tabular-nums;
+}
+.scroll > div:first-child > .row {
+  background: #f2f6ff;
+  box-shadow: inset 3px 0 #3870ee;
+}
+.scroll > div:first-child > .row time {
+  color: #2459dc;
+}
+.predict .primary {
+  background: #2156de;
+}
+.predict .primary:hover {
+  background: #173fae;
+}
+.predict .primary:disabled {
+  background: #7585a8;
+}
+.choices button:hover {
+  border-color: var(--green);
+}
+@media (max-width: 980px) {
+  nav {
+    gap: 5px;
+  }
+  .brand {
+    margin-right: 4px;
+  }
+  .batters {
+    gap: 16px;
+    padding: 16px 20px;
+  }
+  .batters > div + div {
+    padding-left: 16px;
+  }
+  .strip {
+    gap: 10px;
+  }
+  .tokens {
+    gap: 4px;
+  }
+  .tokens > span {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(332px, 1fr);
+  }
+  .heroText {
+    padding: 24px;
+    min-height: 256px;
+  }
+  .hero h1 small {
+    font-size: 15px;
+  }
+}
+@media (max-width: 865px) {
+  .shortcut {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  nav {
+    height: 60px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand i {
+    width: 26px;
+    height: 26px;
+    margin-right: 6px;
+  }
+  .alertControl > button {
+    font-size: 0;
+    gap: 0;
+  }
+  .sign {
+    padding: 0 11px;
+    max-width: 110px;
+    font-size: 12px;
+  }
+  main {
+    padding-top: 14px;
+  }
+  .heroText {
+    padding: 19px;
+    min-height: 220px;
+  }
+  .stadium {
+    background-position: 62% center;
+  }
+  .hero:after {
+    background: linear-gradient(
+      90deg,
+      #06162ff0,
+      #0719369c 48%,
+      transparent 92%
+    );
+  }
+  .eyebrow {
+    font-size: 9px;
+    gap: 7px;
+    letter-spacing: 0.65px;
+    flex-wrap: wrap;
+  }
+  .hero h1 {
+    font-size: 22px;
+    gap: 7px;
+    margin: 15px 0 5px;
+    flex-wrap: wrap;
+    max-width: 61%;
+  }
+  .hero h1 small {
+    width: 100%;
+    font-size: 13px;
+  }
+  .crest {
+    width: 23px;
+    height: 24px;
+  }
+  .crest svg {
+    width: 16px;
+  }
+  .score {
+    font-size: 64px;
+  }
+  .score span {
+    font-size: 17px;
+    margin-left: 12px;
+  }
+  .score small {
+    font-size: 12px;
+  }
+  .stats {
+    font-size: 11px;
+    gap: 5px;
+    margin-top: 12px;
+  }
+  .stats i {
+    margin: 0 4px;
+  }
+  .stats strong {
+    font-size: 13px;
+  }
+  .chase {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .batters {
+    flex-wrap: wrap;
+    padding: 13px 15px;
+    gap: 12px 0;
+  }
+  .batters > div:not(.strip) {
+    flex: 1;
+    grid-template-columns: 26px auto;
+    gap: 2px 6px;
+  }
+  .batters > div:not(.strip) > svg {
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+  }
+  .batters > div > span {
+    font-size: 11px;
+  }
+  .batters > div > b {
+    font-size: 13px;
+  }
+  .batters > .strip {
+    border: 0;
+    border-top: 1px solid var(--edge);
+    padding: 12px 0 0;
+    max-width: 100%;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .overTitle {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .overTitle b {
+    font-size: 12px;
+  }
+  .streamTools {
+    margin: 0;
+  }
+  .streamBar {
+    padding: 10px 0;
+  }
+  .streamBar button {
+    font-size: 11px;
+  }
+  .mobile {
+    margin-top: 0;
+  }
+  .mobile.tabs button {
+    font-size: 13px;
+    padding: 0;
+  }
+  .feed h2 {
+    padding: 13px 14px;
+  }
+  .board,
+  .card {
+    border-radius: 14px;
+  }
+}
+@media (max-width: 480px) {
+  .streamBar strong {
+    font-size: 11px;
+  }
+  .streamBar button svg {
+    display: none;
+  }
+  .alertControl [role="status"] {
+    right: -65px;
+    width: 230px;
+  }
+  .tokens > span {
+    width: 24px;
+    height: 24px;
+  }
+  .heroText {
+    padding: 16px;
+  }
+  .hero h1 {
+    font-size: 19px;
+    max-width: 68%;
+  }
+  .stadium {
+    background-position: 60% center;
+  }
+}
+@media (max-width: 385px) {
+  .brand {
+    font-size: 17px;
+    margin: 0;
+  }
+  .sign {
+    max-width: 72px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .sign svg {
+    display: none;
+  }
+  .alertControl > button {
+    padding: 0 7px;
+  }
+  .batters > div:not(.strip) {
+    display: block;
+  }
+  .batters > div:not(.strip) > svg {
+    display: none;
+  }
+  .batters > div > b {
+    display: block;
+  }
+  .overTitle {
+    display: grid;
+    gap: 1px;
+  }
+  .streamBar strong svg {
+    display: none;
+  }
+  .streamBar button {
+    font-size: 10px;
+  }
+  .streamBar strong {
+    font-size: 10px;
+  }
+  .hero h1 {
+    font-size: 17px;
+  }
+  .score {
+    font-size: 56px;
+  }
+  .stats {
+    flex-wrap: wrap;
+  }
+  .heroText {
+    padding: 15px 12px;
+  }
+}

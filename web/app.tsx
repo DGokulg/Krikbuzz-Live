@@ -1,7 +1,14 @@
 import { Admin } from "./Admin";
 import "@fontsource-variable/inter";
 import "@fontsource/barlow-condensed/700.css";
-import { ChevronLeft, ChevronRight, LogIn, LogOut, Radio } from "lucide-react";
+import {
+  ChevronRight,
+  UserRound,
+  LogOut,
+  Radio,
+  Trophy,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Account, type Session } from "./Account";
@@ -12,6 +19,7 @@ import { Predict } from "./Predict";
 import { StreamTools } from "./Replay";
 import { Board, Feed } from "./Scoreboard";
 import "./style.css";
+import "./match.css";
 function App() {
   const live = useLive();
   const { state, status, warning, revision, lines, cheers, provider } = live;
@@ -37,6 +45,19 @@ function App() {
       clearInterval(t);
     };
   }, []);
+  function fanLink(index: number) {
+    browse(false);
+    choose(1);
+    requestAnimationFrame(() => {
+      const active =
+        document.querySelectorAll<HTMLButtonElement>(".fans .tabs button")[
+          index
+        ];
+      active?.click();
+      active?.focus({ preventScroll: true });
+      active?.scrollIntoView({ block: "center" });
+    });
+  }
   const login = () => open(true),
     m = state?.m,
     props = {
@@ -51,14 +72,42 @@ function App() {
     <>
       <header>
         <nav>
-          <button className="brand" onClick={() => browse(false)}>
+          <button
+            className="brand"
+            onClick={() =>
+              location.pathname === "/admin"
+                ? location.assign("/")
+                : browse(false)
+            }
+          >
             <i />
             Krikbuzz<span>Live</span>
           </button>
-          <button className="matches" onClick={() => browse(!list)}>
-            <Radio />
-            Matches
-          </button>
+          {location.pathname !== "/admin" && (
+            <>
+              <button
+                className="matches"
+                aria-label="Matches"
+                aria-expanded={list}
+                onClick={() => browse(!list)}
+              >
+                <Radio /> Matches
+              </button>
+              {m && (
+                <>
+                  <button className="shortcut" onClick={() => fanLink(2)}>
+                    <Trophy />
+                    Leaderboard
+                  </button>
+                  <button className="shortcut" onClick={() => fanLink(1)}>
+                    <Sparkles />
+                    Ask AI
+                  </button>
+                </>
+              )}
+              <Alerts />
+            </>
+          )}
           {session ? (
             <button
               className="sign"
@@ -72,7 +121,7 @@ function App() {
             </button>
           ) : (
             <button className="sign" onClick={login}>
-              <LogIn />
+              <UserRound />
               Sign in
             </button>
           )}
@@ -106,17 +155,6 @@ function App() {
                 Admin portal →
               </a>
             )}
-            <div className="crumb">
-              <button onClick={() => browse(true)}>
-                <ChevronLeft />
-                Matches
-              </button>
-              <span>/</span>Match centre <Alerts />
-              <small>
-                <Radio />
-                Live simulation
-              </small>
-            </div>
             <Board m={m} balls={state.balls} status={status} />
             <StreamTools live={live} />
             <div className="mobile tabs">

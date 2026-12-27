@@ -1,10 +1,17 @@
 import "@fontsource-variable/inter";
 import "@fontsource/barlow-condensed/700.css";
-import { Activity, ChevronRight, UserRound, Zap } from "lucide-react";
+import {
+  AudioLines,
+  ChevronRight,
+  UserRound,
+  Zap,
+  Crown,
+  Waves,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { overs, rate, teams } from "../server/engine";
 import { api, type Ball, type Match } from "./live";
-import { Stadium } from "./stadium";
+
 import "./style.css";
 function Badge({ b }: { b: Ball }) {
   const code = b.wicket
@@ -42,10 +49,11 @@ export function Board({
         b.over === balls[0].over,
     )
     .reverse();
+  const overRuns = recent.reduce((sum, b) => sum + b.bat + b.extras, 0);
   return (
     <section className="board">
       <div className="hero">
-        <Stadium />
+        <div className="stadium" aria-hidden="true" />
         <div className="heroText">
           <div className="eyebrow">
             <b className={status === "Live" ? "live" : "stale"}>
@@ -57,6 +65,9 @@ export function Board({
             {m.innings === 1 ? "1ST" : "2ND"} INNINGS
           </div>
           <h1>
+            <span className={"crest team" + m.innings} aria-hidden="true">
+              {m.innings === 1 ? <Waves /> : <Crown />}
+            </span>
             {s.battingTeam} <small>vs {t.name}</small>
           </h1>
           <div
@@ -82,22 +93,8 @@ export function Board({
             )}
             {s.freeHit && <b>FREE HIT</b>}
           </div>
-        </div>
-        <div className="strip">
-          <div className="eyebrow">{m.overDone ? "LAST" : "THIS"} OVER</div>
-          <div className="tokens">
-            {recent.map((b) => (
-              <Badge b={b} key={b.seq} />
-            ))}
-            {Array.from(
-              { length: 6 - recent.filter((b) => b.legal).length },
-              (_, i) => (
-                <span key={i} />
-              ),
-            )}
-          </div>
           {s.target && (
-            <strong>
+            <strong className="chase">
               Need {s.target - s.runs} off {120 - s.legal}
             </strong>
           )}
@@ -113,6 +110,25 @@ export function Board({
           <UserRound size={18} />
           <span>Non-striker</span>
           <b>{s.partner}</b>
+        </div>
+        <div className="strip">
+          <div className="overTitle">
+            {m.overDone ? "Last" : "This"} over{" "}
+            <b>
+              {overRuns} {overRuns === 1 ? "run" : "runs"}
+            </b>
+          </div>
+          <div className="tokens">
+            {recent.map((b) => (
+              <Badge b={b} key={b.seq} />
+            ))}
+            {Array.from(
+              { length: 6 - recent.filter((b) => b.legal).length },
+              (_, i) => (
+                <span key={i} />
+              ),
+            )}
+          </div>
         </div>
       </div>
     </section>
@@ -194,7 +210,7 @@ export function Feed({
   return (
     <section className="card feed">
       <h2>
-        <Activity />
+        <AudioLines />
         AI commentary{" "}
         {old.length ? (
           <button onClick={() => show([])} className="link">

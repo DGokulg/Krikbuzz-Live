@@ -16,6 +16,15 @@ try {
   await p.evaluate(() => document.fonts.ready);
   if (process.env.SNAP)
     await p.screenshot({ path: process.env.SNAP + "/desktop.png" });
+  for (const [shortcut, panel] of [
+    ["Leaderboard", "Ranks"],
+    ["Ask AI", "Ask the match"],
+  ]) {
+    await p.getByRole("button", { name: shortcut, exact: true }).click();
+    await p.getByRole("button", { name: panel, pressed: true }).waitFor();
+  }
+  await p.getByRole("button", { name: "Public chat" }).click();
+  await p.evaluate(() => window.scrollTo(0, 0));
   await p.setViewportSize({ width: 320, height: 740 });
   if (process.env.SNAP)
     await p.screenshot({ path: process.env.SNAP + "/mobile.png" });
