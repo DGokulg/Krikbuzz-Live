@@ -65,7 +65,9 @@ async function request(
         "Content-Type": "application/json",
         ...(!local ? { Authorization: "Bearer " + key } : {}),
       },
-      signal: AbortSignal.timeout(local ? 3800 : 2300),
+      signal: AbortSignal.timeout(
+        local ? 3800 : env.LOCAL_AI_URL ? 2300 : 3500,
+      ),
       body: JSON.stringify({
         model,
         temperature: line ? 0.75 : 0,
@@ -147,7 +149,9 @@ export async function choose(
   counts.set(task, count + 1);
   try {
     const models = key ? [primary] : [];
-    if (key && task === "chat" && backup !== primary) models.push(backup);
+    // Cloud-only deployments also need AI coverage when the primary model is throttled.
+    if (key && (task === "chat" || !env.LOCAL_AI_URL) && backup !== primary)
+      models.push(backup);
     if (env.LOCAL_AI_URL) models.push("qwen");
     for (const model of models) {
       if ((cooldown.get(model) || 0) > Date.now()) continue;
