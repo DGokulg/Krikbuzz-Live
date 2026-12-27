@@ -2,10 +2,10 @@ services:
   - type: web
     name: krikbuzz-live
     runtime: docker
-    region: singapore
-    plan: starter
+    region: virginia
+    plan: free
     healthCheckPath: /api/ready
-    preDeployCommand: ./node_modules/.bin/prisma migrate deploy
+    dockerCommand: sh -c './node_modules/.bin/prisma migrate deploy && exec node --import tsx server/main.ts'
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -20,23 +20,17 @@ services:
         generateValue: true
       - key: TRUST_PROXY_HOPS
         value: "1"
-      - key: AI_API_KEY
-        sync: false
-      - key: VAPID_PUBLIC
-        sync: false
-      - key: VAPID_PRIVATE
-        sync: false
-      - key: VAPID_SUBJECT
-        sync: false
+      - key: VAPID_SEED
+        generateValue: true
   - type: keyvalue
     name: krikbuzz-cache
-    plan: starter
-    region: singapore
+    plan: free
+    region: virginia
     ipAllowList: []
     maxmemoryPolicy: noeviction
 databases:
   - name: krikbuzz-db
-    region: singapore
-    plan: basic-256mb
+    region: virginia
+    plan: free
     postgresMajorVersion: "17"
     ipAllowList: []

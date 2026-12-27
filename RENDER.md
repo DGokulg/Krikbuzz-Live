@@ -1,8 +1,8 @@
 # Deploy Krikbuzz Live on Render
 
-For a temporary demo choose **render-free.yaml** as the Blueprint path. This variant uses Virginia, runs migrations during startup and generates a dedicated Web Push seed. Set AI_API_KEY privately on the web service after creation and redeploy. Free compute sleeps after inactivity, the database expires after 30 days and free quotas are shared across the workspace.
+For a temporary demo choose **render.yaml** (also available as render-free.yaml) as the Blueprint path. This variant uses Virginia, runs migrations during startup and generates a dedicated Web Push seed. Set AI_API_KEY privately on the web service after creation and redeploy. Free compute sleeps after inactivity, the database expires after 30 days and free quotas are shared across the workspace.
 
-The included render.yaml provisions a paid, always-on Docker web service, PostgreSQL 17 and a private Key Value service in Singapore. Review the displayed prices before creating resources. A free web service can sleep and interrupt the simulator. No local laptop, WSL installation or Cloudflare tunnel is needed after deployment.
+The optional render-paid.yaml provisions a paid, always-on Docker web service, PostgreSQL 17 and a private Key Value service in Singapore. Review the displayed prices before creating resources. A free web service can sleep and interrupt the simulator. No local laptop, WSL installation or Cloudflare tunnel is needed after deployment.
 
 ## Prepare the repository
 
@@ -12,7 +12,7 @@ The included render.yaml provisions a paid, always-on Docker web service, Postgr
 
 ## Deploy
 
-1. In Render Dashboard choose New → Blueprint. Connect the repository and branch and use render.yaml at the repository root.
+1. In Render Dashboard choose New → Blueprint. Connect the repository and branch and use render.yaml for evaluation or render-paid.yaml for paid deployment.
 2. Supply AI_API_KEY, VAPID_PUBLIC, VAPID_PRIVATE and VAPID_SUBJECT. Use a real contact URI such as mailto:ops@your-domain.example with your own address. Use raw values without quotes. Render generates JWT_SECRET and connects DATABASE_URL and REDIS_URL through the private network. Review plans before deploying.
 3. Docker builds the UI and backend. The pre-deploy command runs Prisma migrations. The app uses Render's PORT and RENDER_EXTERNAL_URL. If using a custom domain set ALLOWED_ORIGINS to a comma-separated list of all exact HTTPS origins including the Render address, without trailing slashes. Redeploy after changes.
 4. Open /api/health and /api/ready on the assigned HTTPS URL. Expect status ok and then status ready with Redis ready and AI groq. These probes do not spend LLM quota. Verify free-text chat separately. The score should advance every 2.5 seconds. WebSockets share the same host and port at /ws over WSS.
@@ -41,4 +41,5 @@ Voice uses browser dictation where supported. For server transcription, optional
 - [WebSockets](https://render.com/docs/websocket)
 - [Service environment variables](https://render.com/docs/environment-variables)
 - [Free service limitations](https://render.com/docs/free)
+
 
