@@ -42,7 +42,7 @@ try {
   );
   console.log(await p.locator(".trace").innerText());
   await click("Test 50 viewers");
-  await p.getByText(/50\/50 viewers received/).waitFor();
+  await p.getByText(/50\/50 viewers received/).waitFor({ timeout: 110000 });
   console.log(await p.locator(".trace").last().innerText());
   assert.equal(sockets.length, 52);
   await click("Sign in");

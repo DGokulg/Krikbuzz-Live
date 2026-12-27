@@ -18,12 +18,14 @@ export function StreamTools({ live }: { live: ReturnType<typeof useLive> }) {
       open = 0,
       goal = Infinity,
       highest = state.m.lastSeq;
-    const timeout = window.setTimeout(
+    let timeout = window.setTimeout(
       () =>
         finish(
-          "Test timed out. Received " + arrivals.length + " of 50 copies.",
+          "Setup timed out. Connected " +
+            open +
+            " of 50 viewers. Retry on a stable network.",
         ),
-      24000,
+      90000,
     );
     function finish(msg: string) {
       if (done) return;
@@ -43,7 +45,18 @@ export function StreamTools({ live }: { live: ReturnType<typeof useLive> }) {
       );
       clients.push(ws);
       ws.onopen = async () => {
-        if (++open !== 50 || done) return;
+        if (done) return;
+        open++;
+        message("Connecting viewers · " + open + "/50");
+        if (open !== 50) return;
+        window.clearTimeout(timeout);
+        timeout = window.setTimeout(
+          () =>
+            finish(
+              "Received " + arrivals.length + " of 50 copies. Test timed out.",
+            ),
+          15000,
+        );
         try {
           const head = (await api("matches")).matches[0].lastSeq;
           if (done) return;
