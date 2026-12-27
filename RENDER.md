@@ -1,5 +1,7 @@
 # Deploy Krikbuzz Live on Render
 
+For a temporary demo choose **render-free.yaml** as the Blueprint path. This variant uses Virginia, runs migrations during startup and generates a dedicated Web Push seed. Set AI_API_KEY privately on the web service after creation and redeploy. Free compute sleeps after inactivity, the database expires after 30 days and free quotas are shared across the workspace.
+
 The included render.yaml provisions a paid, always-on Docker web service, PostgreSQL 17 and a private Key Value service in Singapore. Review the displayed prices before creating resources. A free web service can sleep and interrupt the simulator. No local laptop, WSL installation or Cloudflare tunnel is needed after deployment.
 
 ## Prepare the repository

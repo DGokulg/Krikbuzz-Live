@@ -1,12 +1,20 @@
 import { sendNotification } from "web-push";
-import { createHash } from "node:crypto";
+import { createHash, createECDH } from "node:crypto";
 import { z } from "zod";
 import { db, env, error, metrics } from "./db.ts";
 import type { Router } from "express";
 
+// Render generates a dedicated stable random secret per service.
+if (env.VAPID_SEED && !env.VAPID_PRIVATE && !env.VAPID_PUBLIC) {
+  const pair = createECDH("prime256v1");
+  pair.setPrivateKey(createHash("sha256").update(env.VAPID_SEED).digest());
+  env.VAPID_PRIVATE = pair.getPrivateKey().toString("base64url");
+  env.VAPID_PUBLIC = pair.getPublicKey().toString("base64url");
+}
 const publicKey = env.VAPID_PUBLIC,
   privateKey = env.VAPID_PRIVATE;
-const subject = env.VAPID_SUBJECT || "https://localhost:3100";
+const subject =
+  env.VAPID_SUBJECT || env.RENDER_EXTERNAL_URL || "https://localhost:3100";
 type Subscription = {
   id: string;
   endpoint: string;
